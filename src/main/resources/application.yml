@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:school_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;INIT=CREATE SCHEMA IF NOT EXISTS "school_db"\;SET SCHEMA "school_db"
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    properties:
+      hibernate:
+        # Ensure Hibernate uses the created schema by default
+        default_schema: school_db
+  h2:
+    console:
+      enabled: true
+      path: /h2
+server:
+  port: 8080
