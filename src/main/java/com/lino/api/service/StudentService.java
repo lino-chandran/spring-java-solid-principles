@@ -13,8 +13,7 @@ import java.util.List;
 public class StudentService {
     private final StudentRepository studentRepository;
     private final MarkService markService;
-    private final NotificationService emailNotification;
-    private final NotificationService smsNotification;
+    private final NotificationManager notificationManager;
 
     public void saveStudent(Student student){
         double totalMarks = markService.calculateTotal(student.getMarks());
@@ -22,12 +21,7 @@ public class StudentService {
         student.setTotalMarks(totalMarks);
         student.setAverageMarks(averageMarks);
         studentRepository.save(student);
-
-        if(NotificationPreference.EMAIL.equals(student.getNotificationPreference()))    {
-            emailNotification.sendNotification(student);
-        }else {
-            smsNotification.sendNotification(student);
-        }
+        notificationManager.sendNotification(student);
     }
 
     public List<Student> getAllStudents(){

@@ -1,17 +1,29 @@
 package com.lino.api.service;
 
-import com.lino.api.model.Payment;
-import com.lino.api.model.PaymentResponse;
+import com.lino.api.model.*;
+import com.lino.api.repository.PaymentRepository;
+import com.lino.api.repository.StudentRepository;
+import com.lino.api.utils.PaymentUtils;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class PaymentService {
 
-    public PaymentResponse initiatePayment(Payment payment){
-        return null;
-    }
+    private final PaymentRepository paymentRepository;
+    private final StudentRepository studentRepository;
+    private final DefaultPaymentProcessorFactory paymentProcessorFactory;
 
-    private PaymentResponse processPayment(PaymentProcessor paymentProcessor){
-        return paymentProcessor.processPayment();
+    public PaymentResponse processPayment(PaymentRequest req){
+        Validator validator = paymentProcessorFactory.createValidator(req.getPaymentType());
+        validator.validate(req);
+        Student student = studentRepository.findById(req.getStudentId())
+            .orElseThrow(() -> new EntityNotFoundException("Student not found: " + req.getStudentId()));
+        PaymentResponse paymentResponse = paymentProcessorFactory.createProcessor(req.getPaymentType()).processPayment();
+        Payment payment = PaymentUtils.getPaymentEntity(req, paymentResponse, student);
+        paymentRepository.save(payment);
+        return paymentResponse;
     }
 }
